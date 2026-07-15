@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>ExacodeQuickRevise</AssemblyName>
+    <RootNamespace>ExacodeQuickRevise</RootNamespace>
+    <ApplicationIcon>Assets\icons\blue-256.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WFO0003: WinForms wants DPI set via ApplicationHighDpiMode, but this is a
+         WPF-first app and the manifest PerMonitorV2 is the correct mechanism here. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <Version>1.0.0</Version>
+    <Company>anh9.do</Company>
+    <Product>ExacodeQuickRevise</Product>
+    <AssemblyTitle>ExacodeQuickRevise</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- We alias every WinForms/Drawing type (Forms.*, Drawing.*); drop the implicit
+         global usings so WPF types (Application, Button, KeyEventArgs) aren't ambiguous. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Icon files are copied next to the exe so the tray can load them at runtime. -->
+    <Content Include="Assets\icons\*.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

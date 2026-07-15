@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exacode QuickRevise — UI Reference</title>
+<style>
+  :root{
+    --bg:#eef0f4; --ink:#1f2328; --muted:#6b7280; --faint:#9aa0a6;
+    --win:#ffffff; --win-border:#d6d9de; --titlebar:#f3f4f6;
+    --field-border:#c8ccd2; --field-bg:#ffffff; --sidebar:#f7f8fa;
+    --accent:#3a6df0; --accent-bg:#e8effd; --ok:#1d9e75; --danger:#e24b4a;
+    --shadow:0 10px 30px rgba(0,0,0,.14);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;}
+  .page{max-width:1080px;margin:0 auto;padding:40px 28px 80px;}
+  header.doc{margin-bottom:8px;}
+  header.doc h1{font-size:26px;font-weight:600;margin:0;}
+  header.doc p{color:var(--muted);margin:6px 0 0;font-size:14px;}
+  .meta{font-size:12px;color:var(--faint);margin-top:10px;}
+  section{margin-top:44px;}
+  section > h2{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--win-border);padding-bottom:8px;margin:0 0 20px;}
+  .caption{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:560px;}
+  .row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;}
+  .stack{display:flex;flex-direction:column;}
+
+  /* ---- generic window chrome ---- */
+  .win{background:var(--win);border:1px solid var(--win-border);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;}
+  .titlebar{height:38px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;background:var(--titlebar);border-bottom:1px solid var(--win-border);}
+  .tb-icon{width:16px;height:16px;border-radius:4px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .tb-title{font-size:12.5px;color:#3a3f45;}
+  .tb-ctrl{margin-left:auto;display:flex;}
+  .tb-btn{width:40px;height:38px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#5b6067;}
+  .tb-btn.min{font-size:15px;}
+  .tb-btn.close:hover{color:var(--danger);}
+  .tb-btn:hover:not(.close){color:var(--ink);}
+
+  /* ---- form controls ---- */
+  .lbl{font-size:12px;color:var(--muted);margin:0 0 5px;}
+  .field{height:34px;border:1px solid var(--field-border);border-radius:7px;background:var(--field-bg);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;}
+  .field .ph{color:var(--faint);}
+  .field .mono{font-family:"Cascadia Code",Consolas,monospace;font-size:12px;color:#3a3f45;overflow:hidden;white-space:nowrap;}
+  .field.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);}
+  .btn{height:32px;border:1px solid var(--field-border);border-radius:7px;background:#fff;font-size:13px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;cursor:default;color:var(--ink);}
+  .btn:hover{background:#f4f5f7;}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.small{height:28px;padding:0 10px;font-size:12px;}
+  .chk{width:15px;height:15px;border:1px solid var(--field-border);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;}
+  .chk.on{background:var(--accent);border-color:var(--accent);}
+  .status{font-size:12px;display:inline-flex;align-items:center;gap:6px;}
+  .status.ok{color:var(--ok);}
+  .combo{height:30px;border:1px solid var(--field-border);border-radius:7px;background:#fff;font-size:12.5px;display:inline-flex;align-items:center;gap:20px;padding:0 10px;}
+  .kbd{font-family:"Cascadia Code",Consolas,monospace;font-size:12px;border:1px solid var(--field-border);border-radius:5px;padding:3px 8px;background:#f7f8fa;}
+  .toggle{width:36px;height:20px;border-radius:11px;background:var(--accent);position:relative;flex:none;}
+  .toggle.off{background:#c8ccd2;}
+  .toggle::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;}
+  .toggle.off::after{left:2px;right:auto;}
+
+  /* ---- settings layout ---- */
+  .set-body{display:flex;}
+  .nav{width:140px;background:var(--sidebar);border-right:1px solid var(--win-border);padding:8px;}
+  .nav-item{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;border-radius:6px;color:#4a4f55;}
+  .nav-item.on{background:var(--accent-bg);color:var(--accent);font-weight:500;}
+  .pane{flex:1;padding:18px 20px;}
+  .foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--win-border);background:var(--sidebar);}
+  .line{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eef0f3;}
+  .line:last-child{border-bottom:none;}
+  .line .t{font-size:13px;}
+  .line .s{font-size:11px;color:var(--faint);margin-top:2px;}
+
+  /* ---- tray menu ---- */
+  .menu{width:230px;background:#fff;border:1px solid var(--win-border);border-radius:9px;box-shadow:var(--shadow);padding:5px;}
+  .mi{display:flex;align-items:center;gap:9px;font-size:13px;padding:8px 10px;border-radius:6px;}
+  .mi.dis{color:var(--faint);}
+  .mi:hover:not(.dis){background:var(--accent-bg);}
+  .msep{height:1px;background:var(--win-border);margin:5px 8px;}
+
+  /* ---- suggestion popup ---- */
+  .pop{width:330px;border-radius:10px;padding:10px 12px 12px;}
+  .pop-dark{background:#1e1f22;border:1px solid #3a3d42;}
+  .pop-light{background:#fff;border:1px solid #d0d3d8;}
+  .pop-head{display:flex;justify-content:flex-end;gap:12px;margin-bottom:3px;}
+  .pop-ico{font-size:14px;cursor:default;}
+  .pop-dark .pop-ico{color:#9aa0a6;} .pop-light .pop-ico{color:#6b7280;}
+  .orig{font-size:12px;font-style:italic;margin:0 0 10px;}
+  .pop-dark .orig{color:#9aa0a6;} .pop-light .orig{color:#6b7280;}
+  .vh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;}
+  .vtag{font-size:12px;font-weight:600;}
+  .pop-dark .vtag{color:#7cc4ff;} .pop-light .vtag{color:#2563eb;}
+  .vbtns{display:flex;gap:6px;}
+  .b-rep{font-size:11px;color:#fff;background:#3a6df0;border-radius:6px;padding:4px 11px;}
+  .b-cop{font-size:11px;border-radius:6px;padding:4px 11px;}
+  .pop-dark .b-cop{color:#c7c9ce;border:1px solid #3a3d42;} .pop-light .b-cop{color:#374151;border:1px solid #d0d3d8;}
+  .sug{font-size:12px;border-radius:6px;padding:6px 8px;line-height:1.5;margin-bottom:12px;}
+  .pop-dark .sug{background:#2a2c30;color:#e6e6e6;} .pop-light .sug{background:#f2f4f7;color:#1f2328;}
+
+  /* ---- app icon tiles ---- */
+  .icons{display:flex;gap:26px;flex-wrap:wrap;}
+  .icotile{display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .ico{width:48px;height:48px;border-radius:11px;color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .ico.blue{background:#3a6df0;} .ico.black{background:#1e1f22;}
+  .icocap{font-size:12px;color:var(--muted);text-align:center;max-width:130px;}
+
+  /* ---- installer wizard ---- */
+  .iwin{width:480px;}
+  .iflex{display:flex;}
+  .ibanner{width:150px;background:#3a6df0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:20px;}
+  .ibanner .bico{width:56px;height:56px;border-radius:13px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;}
+  .ibanner .bname{font-size:14px;font-weight:600;text-align:center;}
+  .iwbody{flex:1;padding:24px 22px;}
+  .iwbody h3{font-size:16px;margin:0 0 10px;font-weight:600;}
+  .iwbody p{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.55;}
+  .ihead{padding:14px 18px;border-bottom:1px solid var(--win-border);}
+  .ihead .h{font-size:13px;font-weight:600;}
+  .ihead .s{font-size:12px;color:var(--muted);margin-top:3px;}
+  .ibody{padding:18px;min-height:132px;font-size:13px;}
+  .ifoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--win-border);background:var(--sidebar);}
+  .ibtn{height:30px;border:1px solid var(--field-border);border-radius:6px;background:#fff;font-size:12.5px;padding:0 16px;display:inline-flex;align-items:center;}
+  .ibtn.pri{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .ibtn.dis{color:var(--faint);}
+  .itrack{height:16px;border:1px solid var(--field-border);border-radius:4px;background:#eef0f3;overflow:hidden;margin:6px 0 4px;}
+  .ifill{height:100%;background:var(--accent);}
+  .task{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc">
+    <h1>Exacode QuickRevise — UI Reference</h1>
+    <p>All app windows and states, drawn with full window chrome. Kept as the design reference for the build.</p>
+    <p class="meta">Reflects implemented behavior · custom frameless title bars · distributed as a Windows installer · light theme shown (Dark/System also supported) · last updated 2026-07-14</p>
+    <p class="meta">Title-bar buttons are icon-only: on hover the close glyph turns red and the minimize glyph darkens — no full-button fill.</p>
+  </header>
+
+  <!-- ============ APP ICON ============ -->
+  <section>
+    <h2>App icon &amp; tray states</h2>
+    <div class="icons">
+      <div class="icotile"><div class="ico blue">R</div><div class="icocap"><b>Blue</b><br>API key valid — ready</div></div>
+      <div class="icotile"><div class="ico black">R</div><div class="icocap"><b>Black</b><br>No key, invalid key, or checking</div></div>
+    </div>
+    <p class="caption">Loaded from <code>ico/&lt;color&gt;-&lt;size&gt;.ico</code>. The tray icon switches blue↔black based on a live key check; the taskbar/exe icon is the blue mark.</p>
+  </section>
+
+  <!-- ============ SCREEN 1 — WELCOME ============ -->
+  <section>
+    <h2>Screen 1 — Welcome (first run)</h2>
+    <div class="win" style="max-width:440px;">
+      <div class="titlebar">
+        <div class="tb-icon">R</div><div class="tb-title">Welcome to Exacode QuickRevise</div>
+        <div class="tb-ctrl"><div class="tb-btn close">✕</div></div>
+      </div>
+      <div style="padding:20px;">
+        <div style="font-size:15px;margin-bottom:4px;">Let's connect your account</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:16px;">Each user signs in with their own API key. Paste yours below to get started — you can change it anytime in Settings.</div>
+        <div class="lbl">API key</div>
+        <div class="field"><span>🔑</span><span class="mono">••••••••••••••••••••••••</span><span style="margin-left:auto;color:var(--faint);">👁</span></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:14px;">
+          <div class="btn pri">Verify &amp; continue</div>
+          <div class="status ok">✓ Connected — Chat-EXACODE-A</div>
+        </div>
+        <div style="font-size:11px;color:var(--faint);margin-top:12px;">Stored locally on this PC only. Never uploaded anywhere.</div>
+      </div>
+    </div>
+    <p class="caption">Shown only when no key is saved. “Verify &amp; continue” tests the key against the API before saving.</p>
+  </section>
+
+  <!-- ============ SCREEN 2 — SETTINGS › API ============ -->
+  <section>
+    <h2>Screen 2 — Settings › API</h2>
+    <div class="win" style="max-width:620px;">
+      <div class="titlebar">
+        <div class="tb-icon">R</div><div class="tb-title">Exacode QuickRevise — Settings</div>
+        <div class="tb-ctrl"><div class="tb-btn min">—</div><div class="tb-btn close">✕</div></div>
+      </div>
+      <div class="set-body">
+        <div class="nav">
+          <div class="nav-item on">🔑 API</div>
+          <div class="nav-item">⚙ Behavior</div>
+          <div class="nav-item">ⓘ About</div>
+        </div>
+        <div class="pane">
+          <div class="lbl">API key</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="field" style="flex:1;"><span>🔑</span><span class="mono">eyJhbGciOiJIUzI1NiIsInR5cCI6…</span></div>
+            <label style="font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center;"><span class="chk"></span>Show</label>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:18px;">
+            <div class="btn">🔌 Test connection</div>
+            <div class="status ok">✓ Success · replied in 0.8s</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn">Cancel</div><div class="btn pri">Save</div></div>
+    </div>
+    <p class="caption">Only the API key is editable here (Base URL, model and headers use built-in defaults).</p>
+  </section>
+
+  <!-- ============ SCREEN 3 — SETTINGS › BEHAVIOR ============ -->
+  <section>
+    <h2>Screen 3 — Settings › Behavior</h2>
+    <div class="win" style="max-width:620px;">
+      <div class="titlebar">
+        <div class="tb-icon">R</div><div class="tb-title">Exacode QuickRevise — Settings</div>
+        <div class="tb-ctrl"><div class="tb-btn min">—</div><div class="tb-btn close">✕</div></div>
+      </div>
+      <div class="set-body">
+        <div class="nav">
+          <div class="nav-item">🔑 API</div>
+          <div class="nav-item on">⚙ Behavior</div>
+          <div class="nav-item">ⓘ About</div>
+        </div>
+        <div class="pane" style="padding:6px 20px;">
+          <div class="line"><div class="t">Theme</div><div class="combo">System <span style="color:var(--faint);">▾</span></div></div>
+          <div class="line"><div><div class="t">Trigger hotkey</div><div class="s">Click to record a new combo</div></div><div class="kbd">Ctrl + Alt + C</div></div>
+          <div class="line"><div><div class="t">Launch at Windows startup</div><div class="s">Run quietly in the tray</div></div><div class="toggle"></div></div>
+          <div class="line"><div class="t">Correct grammar</div><div class="toggle"></div></div>
+          <div class="line"><div class="t">More technical</div><div class="toggle"></div></div>
+          <div class="line"><div class="t">More natural</div><div class="toggle"></div></div>
+          <div class="line"><div><div class="t">Auto-copy the first result</div><div class="s">Skip the click when you trust it</div></div><div class="toggle off"></div></div>
+        </div>
+      </div>
+      <div class="foot"><div class="btn">Cancel</div><div class="btn pri">Save</div></div>
+    </div>
+    <p class="caption">Theme = System / Light / Dark. Saving applies theme + hotkey live (no restart).</p>
+  </section>
+
+  <!-- ============ SCREEN 4 — SETTINGS › ABOUT + TRAY ============ -->
+  <section>
+    <h2>Screen 4 — Settings › About &amp; Screen 5 — Tray menu</h2>
+    <div class="row">
+      <div class="stack">
+        <div class="win" style="width:420px;">
+          <div class="titlebar">
+            <div class="tb-icon">R</div><div class="tb-title">Exacode QuickRevise — Settings</div>
+            <div class="tb-ctrl"><div class="tb-btn min">—</div><div class="tb-btn close">✕</div></div>
+          </div>
+          <div class="set-body">
+            <div class="nav">
+              <div class="nav-item">🔑 API</div>
+              <div class="nav-item">⚙ Behavior</div>
+              <div class="nav-item on">ⓘ About</div>
+            </div>
+            <div class="pane" style="text-align:center;padding:26px 20px;">
+              <div class="ico blue" style="margin:0 auto 12px;">R</div>
+              <div style="font-size:16px;">Exacode QuickRevise</div>
+              <div style="font-size:12px;color:var(--muted);margin:4px 0 14px;">Version 0.1.0 · by anh9.do</div>
+              <div style="font-size:12px;color:var(--faint);margin-bottom:6px;">Select text anywhere · press the hotkey · get 3 rewrites.</div>
+              <a href="#" style="font-size:12px;color:var(--accent);">Open config folder</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack" style="gap:10px;">
+        <div class="menu">
+          <div class="mi dis">⌨ Hotkey: Ctrl + Alt + C</div>
+          <div class="msep"></div>
+          <div class="mi">⚙ Settings…</div>
+          <div class="mi">⏸ Pause hotkey</div>
+          <div class="msep"></div>
+          <div class="mi">⎋ Quit</div>
+        </div>
+        <p class="caption" style="margin-top:4px;">Right-click the tray icon. “Pause hotkey” toggles to “Resume hotkey”.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 6 — POPUP ============ -->
+  <section>
+    <h2>Screen 6 — Suggestion popup</h2>
+    <div class="row">
+      <div class="stack">
+        <div class="pop pop-dark">
+          <div class="pop-head"><span class="pop-ico" title="Regenerate">⟳</span><span class="pop-ico" title="Close">✕</span></div>
+          <div class="orig">"i has finish the report and send it to you yesterday"</div>
+          <div class="vh"><span class="vtag">Correct grammar</span><span class="vbtns"><span class="b-rep">Replace</span><span class="b-cop">Copy</span></span></div>
+          <div class="sug">I have finished the report and sent it to you yesterday.</div>
+          <div class="vh"><span class="vtag">More technical</span><span class="vbtns"><span class="b-rep">Replace</span><span class="b-cop">Copy</span></span></div>
+          <div class="sug">The report has been completed and submitted to you yesterday.</div>
+          <div class="vh"><span class="vtag">More natural</span><span class="vbtns"><span class="b-rep">Replace</span><span class="b-cop">Copy</span></span></div>
+          <div class="sug">I finished the report and sent it over to you yesterday.</div>
+        </div>
+        <p class="caption">Dark theme</p>
+      </div>
+
+      <div class="stack">
+        <div class="pop pop-light">
+          <div class="pop-head"><span class="pop-ico" title="Regenerate">⟳</span><span class="pop-ico" title="Close">✕</span></div>
+          <div class="orig">"i has finish the report and send it to you yesterday"</div>
+          <div class="vh"><span class="vtag">Correct grammar</span><span class="vbtns"><span class="b-rep">Replace</span><span class="b-cop">Copy</span></span></div>
+          <div class="sug">I have finished the report and sent it to you yesterday.</div>
+          <div class="vh"><span class="vtag">More technical</span><span class="vbtns"><span class="b-rep">Replace</span><span class="b-cop">Copy</span></span></div>
+          <div class="sug">The report has been completed and submitted to you yesterday.</div>
+          <div class="vh"><span class="vtag">More natural</span><span class="vbtns"><span class="b-rep">Replace</span><span class="b-cop">Copy</span></span></div>
+          <div class="sug">I finished the report and sent it over to you yesterday.</div>
+        </div>
+        <p class="caption">Light theme</p>
+      </div>
+    </div>
+    <p class="caption" style="margin-top:16px;"><b>Replace</b> pastes the chosen text over the highlighted selection in the source app. <b>Copy</b> puts it on the clipboard. <b>⟳</b> regenerates all three; <b>✕</b> closes. Appears at the cursor and never steals focus — <b>click anywhere outside it (or ✕) to dismiss</b>.</p>
+  </section>
+
+  <!-- ============ INSTALLER WIZARD ============ -->
+  <section>
+    <h2>Installer — setup wizard</h2>
+    <div class="row">
+
+      <!-- Welcome -->
+      <div class="stack">
+        <div class="win iwin">
+          <div class="titlebar"><div class="tb-icon">R</div><div class="tb-title">Setup — Exacode QuickRevise</div>
+            <div class="tb-ctrl"><div class="tb-btn min">–</div><div class="tb-btn close">✕</div></div></div>
+          <div class="iflex">
+            <div class="ibanner"><div class="bico">R</div><div class="bname">Exacode QuickRevise</div></div>
+            <div class="iwbody">
+              <h3>Welcome to the Exacode QuickRevise Setup</h3>
+              <p>This will install Exacode QuickRevise version 0.1.0 on your computer.</p>
+              <p>It is recommended that you close all other applications before continuing.</p>
+              <p style="color:var(--faint);">Publisher: anh9.do</p>
+            </div>
+          </div>
+          <div class="ifoot"><div class="ibtn dis">Back</div><div class="ibtn pri">Next</div><div class="ibtn">Cancel</div></div>
+        </div>
+        <p class="caption">Welcome page</p>
+      </div>
+
+      <!-- Destination -->
+      <div class="stack">
+        <div class="win iwin">
+          <div class="titlebar"><div class="tb-icon">R</div><div class="tb-title">Setup — Exacode QuickRevise</div>
+            <div class="tb-ctrl"><div class="tb-btn min">–</div><div class="tb-btn close">✕</div></div></div>
+          <div class="ihead"><div class="h">Select destination location</div><div class="s">Where should Exacode QuickRevise be installed?</div></div>
+          <div class="ibody">
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;">Setup will install into the following folder. To continue, click Next. To choose a different folder, click Browse.</p>
+            <div style="display:flex;gap:8px;">
+              <div class="field mono" style="flex:1;">C:\Program Files\Exacode QuickRevise</div>
+              <div class="btn small">Browse…</div>
+            </div>
+            <p style="font-size:12px;color:var(--faint);margin-top:12px;">At least 120 MB of free disk space is required.</p>
+          </div>
+          <div class="ifoot"><div class="ibtn">Back</div><div class="ibtn pri">Next</div><div class="ibtn">Cancel</div></div>
+        </div>
+        <p class="caption">Choose install folder</p>
+      </div>
+
+      <!-- Additional tasks -->
+      <div class="stack">
+        <div class="win iwin">
+          <div class="titlebar"><div class="tb-icon">R</div><div class="tb-title">Setup — Exacode QuickRevise</div>
+            <div class="tb-ctrl"><div class="tb-btn min">–</div><div class="tb-btn close">✕</div></div></div>
+          <div class="ihead"><div class="h">Select additional tasks</div><div class="s">Which additional tasks should be performed?</div></div>
+          <div class="ibody">
+            <div class="task"><span class="chk on">✓</span> Create a desktop shortcut</div>
+            <div class="task"><span class="chk"></span> Launch Exacode QuickRevise when Windows starts</div>
+          </div>
+          <div class="ifoot"><div class="ibtn">Back</div><div class="ibtn pri">Next</div><div class="ibtn">Cancel</div></div>
+        </div>
+        <p class="caption">Shortcuts &amp; startup</p>
+      </div>
+
+      <!-- Ready -->
+      <div class="stack">
+        <div class="win iwin">
+          <div class="titlebar"><div class="tb-icon">R</div><div class="tb-title">Setup — Exacode QuickRevise</div>
+            <div class="tb-ctrl"><div class="tb-btn min">–</div><div class="tb-btn close">✕</div></div></div>
+          <div class="ihead"><div class="h">Ready to install</div><div class="s">Setup is now ready to begin installing on your computer.</div></div>
+          <div class="ibody">
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">Review your choices, then click Install.</p>
+            <div style="font-size:12.5px;line-height:1.7;">
+              Destination:<br><span class="mono" style="color:var(--ink);">C:\Program Files\Exacode QuickRevise</span><br>
+              Additional tasks:<br>· Create a desktop shortcut
+            </div>
+          </div>
+          <div class="ifoot"><div class="ibtn">Back</div><div class="ibtn pri">Install</div><div class="ibtn">Cancel</div></div>
+        </div>
+        <p class="caption">Review &amp; install</p>
+      </div>
+
+      <!-- Installing -->
+      <div class="stack">
+        <div class="win iwin">
+          <div class="titlebar"><div class="tb-icon">R</div><div class="tb-title">Setup — Exacode QuickRevise</div>
+            <div class="tb-ctrl"><div class="tb-btn min">–</div><div class="tb-btn close">✕</div></div></div>
+          <div class="ihead"><div class="h">Installing</div><div class="s">Please wait while Exacode QuickRevise is installed…</div></div>
+          <div class="ibody">
+            <p style="font-size:12.5px;color:var(--muted);margin:0 0 6px;">Extracting files…</p>
+            <div class="itrack"><div class="ifill" style="width:64%;"></div></div>
+            <p class="mono" style="font-size:11px;color:var(--faint);">…\Exacode QuickRevise\PySide6\Qt6Core.dll</p>
+          </div>
+          <div class="ifoot"><div class="ibtn dis">Back</div><div class="ibtn dis pri">Next</div><div class="ibtn">Cancel</div></div>
+        </div>
+        <p class="caption">Progress</p>
+      </div>
+
+      <!-- Completed -->
+      <div class="stack">
+        <div class="win iwin">
+          <div class="titlebar"><div class="tb-icon">R</div><div class="tb-title">Setup — Exacode QuickRevise</div>
+            <div class="tb-ctrl"><div class="tb-btn close">✕</div></div></div>
+          <div class="iflex">
+            <div class="ibanner"><div class="bico">R</div><div class="bname">Exacode QuickRevise</div></div>
+            <div class="iwbody">
+              <h3>Completing Setup</h3>
+              <p>Exacode QuickRevise has been installed on your computer. Click Finish to exit Setup.</p>
+              <div class="task"><span class="chk on">✓</span> Launch Exacode QuickRevise now</div>
+            </div>
+          </div>
+          <div class="ifoot"><div class="ibtn pri">Finish</div></div>
+        </div>
+        <p class="caption">Finished</p>
+      </div>
+
+    </div>
+    <p class="caption" style="margin-top:14px;">Standard Inno Setup wizard (modern style). Installs to Program Files; settings are stored per-user in <code>%APPDATA%\Exacode QuickRevise\config.json</code>. Each user still enters their own API key on first launch.</p>
+  </section>
+
+</div>
+</body>
+</html>
