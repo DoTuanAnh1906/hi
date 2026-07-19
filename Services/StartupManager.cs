@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace ExacodeQuickRevise.Services;
+namespace ExacodePowerToys.Services;
 
 /// <summary>Enables/disables "launch at Windows startup" via the current-user Run key.</summary>
 public static class StartupManager

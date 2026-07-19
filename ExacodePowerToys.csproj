@@ -7,8 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>ExacodeQuickRevise</AssemblyName>
-    <RootNamespace>ExacodeQuickRevise</RootNamespace>
+    <AssemblyName>ExacodePowerToys</AssemblyName>
+    <RootNamespace>ExacodePowerToys</RootNamespace>
     <ApplicationIcon>Assets\icons\blue-256.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- WFO0003: WinForms wants DPI set via ApplicationHighDpiMode, but this is a
@@ -16,9 +16,20 @@
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <Version>1.0.0</Version>
     <Company>anh9.do</Company>
-    <Product>ExacodeQuickRevise</Product>
-    <AssemblyTitle>ExacodeQuickRevise</AssemblyTitle>
+    <Product>ExacodePowerToys</Product>
+    <AssemblyTitle>ExacodePowerToys</AssemblyTitle>
+
+    <!-- Keep the footprint small for old/low-RAM machines. This is an idle tray tool, so
+         favor low memory over throughput. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>      <!-- workstation GC: one small heap, not one per core -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection> <!-- no background GC thread/extra committed memory -->
+    <InvariantGlobalization>true</InvariantGlobalization>          <!-- skip loading ICU (~MBs); app only handles English text -->
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Tell the GC to trade a little CPU for aggressively releasing memory back to the OS. -->
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" Trim="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- We alias every WinForms/Drawing type (Forms.*, Drawing.*); drop the implicit

@@ -1,4 +1,4 @@
-<Window x:Class="ExacodeQuickRevise.Windows.SettingsWindow"
+<Window x:Class="ExacodePowerToys.Windows.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" Background="{DynamicResource Surface}"
@@ -130,9 +130,9 @@
           <!-- About panel -->
           <StackPanel x:Name="AboutPanel" VerticalAlignment="Center" Visibility="Collapsed" HorizontalAlignment="Center">
             <Image x:Name="AboutIcon" Width="44" Height="44" Margin="0,0,0,12"/>
-            <TextBlock Text="ExacodeQuickRevise" Style="{StaticResource Head}" HorizontalAlignment="Center"/>
+            <TextBlock Text="ExacodePowerToys" Style="{StaticResource Head}" HorizontalAlignment="Center"/>
             <TextBlock x:Name="VersionText" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,4"/>
-            <TextBlock Text="Revise text with ExacodeQuickRevise"
+            <TextBlock Text="A toolkit of AI writing helpers for engineers"
                        Style="{StaticResource Hint}" HorizontalAlignment="Center"/>
           </StackPanel>
         </Grid>

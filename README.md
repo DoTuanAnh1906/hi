@@ -1,8 +1,13 @@
-# ExacodeQuickRevise
+# ExacodePowerToys
 
-A C# / .NET 10 WPF desktop app: global hotkey → capture selection → 3 AI rewrites in
+A C# / .NET 10 WPF desktop app: global hotkey → capture selection → 3 AI versions in
 a frameless popup, with Replace / Copy / regenerate, tray icon, Settings, Welcome,
 theme, and startup toggle. Small binary, no runtime frameworks beyond .NET.
+
+The same hotkey adapts to the input language: **English** text is rewritten (grammar /
+technical / natural), while **non-English** text (e.g. Vietnamese) is translated into
+English (translation / technical / natural). The AI decides rewrite-vs-translate from the
+input itself — no separate mode or hotkey.
 
 > Successor to an earlier Python/PySide6 build (now removed) — the WPF version drops the
 > Qt runtime for a much smaller footprint.
@@ -87,7 +92,7 @@ ISCC installer.iss
 This produces:
 
 ```
-dist\ExacodeQuickRevise-Setup.exe
+dist\ExacodePowerToys-Setup.exe
 ```
 
 What the installer does:
@@ -112,14 +117,15 @@ finds the runtime present and skips the download).
 ## 5. Project layout
 
 ```
-ExacodeQuickRevise.csproj   WPF + WinForms (tray) project
+ExacodePowerToys.csproj   WPF + WinForms (tray) project
 App.xaml(.cs)               Entry point: tray, hotkey wiring, orchestration
 AppInfo.cs                  Name / author / version constants
 installer.iss               Inno Setup script → dist\...-Setup.exe
 Services/
   AppConfig.cs              Settings model + %APPDATA% JSON load/save
   AiClient.cs               HttpClient call → 3 variants; TestConnection; demo mock
-  TextCapture.cs            Win32: clipboard capture + Ctrl+C / Ctrl+V, cursor pos
+  TextCapture.cs            Selection read (UI Automation fast path → clipboard fallback)
+                            + Ctrl+V paste-back; all runs on a background STA thread
   HotkeyService.cs          Global hotkey via RegisterHotKey on a hidden window
   StartupManager.cs         HKCU Run key
   ThemeManager.cs           System/Light/Dark color-dictionary swap
@@ -135,7 +141,7 @@ Assets/icons/               The blue/black .ico set (source masters in ico/)
 Assets/installer/           Wizard banner + small logo PNGs
 ```
 
-Settings are stored per-user at `%APPDATA%\ExacodeQuickRevise\config.json`. The API key
+Settings are stored per-user at `%APPDATA%\ExacodePowerToys\config.json`. The API key
 can also come from the `EXACODE_API_KEY` environment variable (which wins and is never
 written back to disk).
 

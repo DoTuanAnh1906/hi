@@ -2,10 +2,10 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace ExacodeQuickRevise.Services;
+namespace ExacodePowerToys.Services;
 
 /// <summary>
-/// App settings, persisted to %APPDATA%\ExacodeQuickRevise\config.json.
+/// App settings, persisted to %APPDATA%\ExacodePowerToys\config.json.
 /// The API key can also come from the EXACODE_API_KEY env var (which wins).
 /// </summary>
 public class AppConfig
@@ -45,8 +45,28 @@ public class AppConfig
 
     public static string ConfigPath => Path.Combine(ConfigDir, "config.json");
 
+    // One-time carry-over from the app's former name so existing users keep their saved
+    // key/settings after the rename. Safe to delete once no ExacodeQuickRevise installs remain.
+    private const string LegacyName = "ExacodeQuickRevise";
+
+    private static void MigrateLegacyConfig()
+    {
+        try
+        {
+            if (File.Exists(ConfigPath)) return;  // already have a config under the new name
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var legacy = Path.Combine(appData, LegacyName, "config.json");
+            if (!File.Exists(legacy)) return;
+            Directory.CreateDirectory(ConfigDir);
+            File.Copy(legacy, ConfigPath);  // copy (not move): leave the old file untouched as a fallback
+        }
+        catch { /* best-effort; a failed migration just means first-run setup */ }
+    }
+
     public static AppConfig Load()
     {
+        MigrateLegacyConfig();
+
         AppConfig cfg;
         try
         {

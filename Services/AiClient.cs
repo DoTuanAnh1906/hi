@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace ExacodeQuickRevise.Services;
+namespace ExacodePowerToys.Services;
 
 public record Suggestions(string Grammar, string Technical, string Natural)
 {
@@ -25,25 +25,53 @@ public class AiClient
 You are a writing assistant for a non-native English speaker working in a professional
 software/engineering environment.
 
-Given the user's selected English text, produce THREE rewrites and return them as a single
-JSON object with exactly these keys:
-- "grammar":  Fix only grammar, spelling and punctuation. Keep the original wording and meaning as close as possible.
-- "technical": Rewrite in a precise, professional, technical tone suitable for engineering documentation.
-- "natural":  Rewrite so it sounds like a fluent native English speaker would naturally say it.
+The user's selected text may be written in English OR in another language (most often
+Vietnamese). Produce THREE English versions and return them as a single JSON object with
+exactly these keys:
+- "grammar":  If the text is English, fix only grammar, spelling and punctuation, keeping the
+              original wording and meaning as close as possible. If the text is NOT English,
+              translate it into English faithfully, staying close to the original meaning.
+- "technical": An English version in a precise, professional, technical tone suitable for engineering documentation.
+- "natural":  An English version that sounds like a fluent native English speaker would naturally say it.
 
 Rules:
+- Every value MUST be written in English, even when the input is not.
 - Return ONLY the JSON object. No markdown, no code fences, no explanation.
-- Do NOT translate. Keep it in English.
 - Preserve the original intent; do not add new facts.
 """;
 
-    // Display order + labels for the popup.
+    // Display order + the default (English-input) labels. The row-1 label adapts to the
+    // input language at display time — see LabelFor / LooksNonEnglish.
     public static readonly (string Key, string Label)[] VariantOrder =
     {
         ("grammar", "Correct grammar"),
         ("technical", "More technical"),
         ("natural", "More natural"),
     };
+
+    /// <summary>The popup/balloon label for a variant. Row 1 becomes "Translation" for non-English input.</summary>
+    public static string LabelFor(string key, bool translate) => key switch
+    {
+        "grammar" => translate ? "Translation" : "Correct grammar",
+        "technical" => "More technical",
+        "natural" => "More natural",
+        _ => key,
+    };
+
+    /// <summary>
+    /// Rough guess used only to pick the row-1 label: does the input look non-English (e.g.
+    /// Vietnamese)? Vietnamese typed with diacritics — the normal case — has many non-ASCII
+    /// letters; plain-ASCII text is treated as English. The AI does the real rewrite-or-
+    /// translate decision itself, so a wrong guess here only mislabels one row, never the output.
+    /// </summary>
+    public static bool LooksNonEnglish(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        int letters = 0, nonAscii = 0;
+        foreach (var ch in text)
+            if (char.IsLetter(ch)) { letters++; if (ch > 0x7F) nonAscii++; }
+        return letters > 0 && nonAscii * 100 / letters >= 15;  // ≥15% accented letters → translate
+    }
 
     private static HttpClient BuildClient(AppConfig cfg)
     {

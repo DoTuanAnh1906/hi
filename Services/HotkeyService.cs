@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
-namespace ExacodeQuickRevise.Services;
+namespace ExacodePowerToys.Services;
 
 /// <summary>
 /// Registers a global hotkey (e.g. "ctrl+alt+c") on a hidden message window and
@@ -22,7 +22,7 @@ public sealed class HotkeyService : IDisposable
 
     public HotkeyService()
     {
-        _source = new HwndSource(new HwndSourceParameters("EQR_HotkeyWindow")
+        _source = new HwndSource(new HwndSourceParameters("EPT_HotkeyWindow")
         {
             Width = 0,
             Height = 0,

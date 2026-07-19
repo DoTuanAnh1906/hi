@@ -1,7 +1,7 @@
 using System.Windows;
 using Microsoft.Win32;
 
-namespace ExacodeQuickRevise.Services;
+namespace ExacodePowerToys.Services;
 
 /// <summary>Swaps the color ResourceDictionary for System / Light / Dark.</summary>
 public static class ThemeManager

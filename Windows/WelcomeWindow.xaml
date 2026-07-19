@@ -1,4 +1,4 @@
-<Window x:Class="ExacodeQuickRevise.Windows.WelcomeWindow"
+<Window x:Class="ExacodePowerToys.Windows.WelcomeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" Background="{DynamicResource Surface}"

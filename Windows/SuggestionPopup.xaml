@@ -1,4 +1,4 @@
-<Window x:Class="ExacodeQuickRevise.Windows.SuggestionPopup"
+<Window x:Class="ExacodePowerToys.Windows.SuggestionPopup"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"

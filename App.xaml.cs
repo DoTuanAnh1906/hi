@@ -4,12 +4,12 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using ExacodeQuickRevise.Services;
-using ExacodeQuickRevise.Windows;
+using ExacodePowerToys.Services;
+using ExacodePowerToys.Windows;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
-namespace ExacodeQuickRevise;
+namespace ExacodePowerToys;
 
 public partial class App : Application
 {
@@ -31,7 +31,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        _mutex = new Mutex(true, "ExacodeQuickRevise_SingleInstance", out bool isNew);
+        _mutex = new Mutex(true, "ExacodePowerToys_SingleInstance", out bool isNew);
         if (!isNew) { Shutdown(); return; }
 
         _cfg = AppConfig.Load();
@@ -45,6 +45,7 @@ public partial class App : Application
         {
             OnReplace = ReplaceText,
             OnRegenerate = Regenerate,
+            OnDismissed = MemoryTrimmer.RequestTrim,  // give idle RAM back when the popup closes
         };
         _popup.Prewarm();  // warm the layered window so the first show is instant
 
@@ -86,15 +87,16 @@ public partial class App : Application
     {
         if (_cfg.NeedsSetup()) { OpenWelcome(); return; }
 
-        // Show the popup immediately so it feels instant, then capture the
-        // selection at Background priority (after the popup has painted).
+        // Show the popup immediately so it feels instant, then capture the selection
+        // on a background STA thread so this (UI) thread keeps pumping messages —
+        // otherwise the source app blocks on the clipboard hand-off and hangs.
         _popup.ShowLoading();
-        Dispatcher.BeginInvoke(new Action(CaptureAndRun), DispatcherPriority.Background);
+        _ = CaptureAndRunAsync();
     }
 
-    private void CaptureAndRun()
+    private async Task CaptureAndRunAsync()
     {
-        var (text, _, _) = TextCapture.CaptureSelection();
+        var (text, _, _) = await TextCapture.CaptureSelectionAsync();
         if (string.IsNullOrWhiteSpace(text))
         {
             _popup.Hide();
@@ -115,13 +117,14 @@ public partial class App : Application
             _popup.ShowSuggestions(text, suggestions, _cfg);
             if (_cfg.AutoCopyFirst)
             {
-                foreach (var (key, label) in AiClient.VariantOrder)
+                bool translate = AiClient.LooksNonEnglish(text);
+                foreach (var (key, _) in AiClient.VariantOrder)
                 {
                     if (!_cfg.Variants.GetValueOrDefault(key, true)) continue;
                     var v = suggestions[key];
                     if (string.IsNullOrWhiteSpace(v)) continue;
                     Clipboard.SetText(v);
-                    _tray.ShowBalloonTip(1500, AppInfo.Name, $"Copied: {label}", Forms.ToolTipIcon.Info);
+                    _tray.ShowBalloonTip(1500, AppInfo.Name, $"Copied: {AiClient.LabelFor(key, translate)}", Forms.ToolTipIcon.Info);
                     break;
                 }
             }
@@ -139,13 +142,13 @@ public partial class App : Application
         RunAi(_lastOriginal);
     }
 
-    private void ReplaceText(string text)
+    private async void ReplaceText(string text)
     {
         // The popup never takes focus (WS_EX_NOACTIVATE), so the source app still holds it;
-        // a short delay lets modifiers release before we paste over the selection.
-        var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
-        t.Tick += (_, _) => { t.Stop(); TextCapture.ReplaceSelection(text); };
-        t.Start();
+        // a short delay lets modifiers release, then the paste runs on a background STA
+        // thread so the source app's clipboard hand-off never blocks our UI thread.
+        await Task.Delay(120);
+        await TextCapture.ReplaceSelectionAsync(text);
     }
 
     // --- windows ----------------------------------------------------------
@@ -160,7 +163,7 @@ public partial class App : Application
         _settings = new SettingsWindow(_cfg, _windowIcon);
         _settings.Saved += OnSettingsSaved;
         _settings.QuitRequested += QuitApp;
-        _settings.Closed += (_, _) => _settings = null;
+        _settings.Closed += (_, _) => { _settings = null; MemoryTrimmer.RequestTrim(); };
         _settings.Show();
         _settings.Activate();
     }

@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
-namespace ExacodeQuickRevise.Services;
+namespace ExacodePowerToys.Services;
 
 /// <summary>
 /// Win11 DWM helpers so a frameless (WindowStyle=None) window gets native rounded

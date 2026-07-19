@@ -1,9 +1,9 @@
-namespace ExacodeQuickRevise;
+namespace ExacodePowerToys;
 
 /// <summary>Central app metadata: name, author, version.</summary>
 public static class AppInfo
 {
-    public const string Name = "ExacodeQuickRevise";
+    public const string Name = "ExacodePowerToys";
     public const string Author = "anh9.do";
     public const string Version = "1.0.0";
 }

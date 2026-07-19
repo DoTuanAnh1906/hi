@@ -4,9 +4,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using ExacodeQuickRevise.Services;
+using ExacodePowerToys.Services;
 
-namespace ExacodeQuickRevise.Windows;
+namespace ExacodePowerToys.Windows;
 
 public partial class SuggestionPopup : Window
 {
@@ -16,12 +16,27 @@ public partial class SuggestionPopup : Window
 
     public Action<string>? OnReplace;
     public Action? OnRegenerate;
+    public Action? OnDismissed;
 
     private string _original = "";
 
     public SuggestionPopup()
     {
         InitializeComponent();
+        IsVisibleChanged += OnVisibleChanged;
+    }
+
+    /// <summary>
+    /// When the popup is dismissed, drop its content so the built visual tree and the
+    /// (potentially large) suggestion strings become collectable immediately instead of
+    /// lingering until the next show — then let the app trim its working set.
+    /// </summary>
+    private void OnVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (IsVisible) return;
+        Host.Children.Clear();
+        _original = "";
+        OnDismissed?.Invoke();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -64,13 +79,14 @@ public partial class SuggestionPopup : Window
         Host.Children.Clear();
         AddHeader(showRegen: true);
         AddOriginal(original);
-        foreach (var (key, label) in AiClient.VariantOrder)
+        bool translate = AiClient.LooksNonEnglish(original);  // label row 1 "Translation" vs "Correct grammar"
+        foreach (var (key, _) in AiClient.VariantOrder)
         {
             if (!cfg.Variants.TryGetValue(key, out var on) || !on) continue;
             var text = s[key];
             if (string.IsNullOrWhiteSpace(text)) continue;
             Host.Children.Add(Separator());  // line above each section (incl. below the original)
-            Host.Children.Add(BuildRow(label, text));
+            Host.Children.Add(BuildRow(AiClient.LabelFor(key, translate), text));
         }
         if (!IsVisible) Show();
         PlaceBottomRight();

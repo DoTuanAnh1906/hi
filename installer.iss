@@ -1,4 +1,4 @@
-; Inno Setup script for the WPF build of ExacodeQuickRevise.
+; Inno Setup script for the WPF build of ExacodePowerToys.
 ; Publish the FRAMEWORK-DEPENDENT build first (small), then compile this:
 ;   dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
 ;   ISCC installer.iss
@@ -7,10 +7,10 @@
 ; downloads and installs it silently during setup (needs internet at install time).
 ; Requires Inno Setup 6.1+ (for the built-in download page).
 
-#define AppName "ExacodeQuickRevise"
+#define AppName "ExacodePowerToys"
 #define AppVersion "1.0.0"
 #define AppPublisher "anh9.do"
-#define AppExe "ExacodeQuickRevise.exe"
+#define AppExe "ExacodePowerToys.exe"
 #define PublishDir "bin\Release\net10.0-windows\win-x64\publish"
 
 ; Floating aka.ms link to the latest .NET 10 Desktop Runtime (x64) installer.
@@ -20,7 +20,7 @@
 #define DotNetInstaller "windowsdesktop-runtime-10-win-x64.exe"
 
 [Setup]
-AppId={{B3F1B7A2-6C4E-4E2E-9F2A-EXAQREVWPF001}
+AppId={{B3F1B7A2-6C4E-4E2E-9F2A-EXAPOWERTOY01}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
@@ -48,7 +48,7 @@ WizardImageStretch=yes
 ArchitecturesInstallIn64BitMode=x64compatible
 ArchitecturesAllowed=x64compatible
 OutputDir=dist
-OutputBaseFilename=ExacodeQuickRevise-Setup
+OutputBaseFilename=ExacodePowerToys-Setup
 PrivilegesRequired=admin
 
 [Languages]
